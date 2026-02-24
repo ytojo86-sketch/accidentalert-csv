@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AccidentAlert CSVフォーマット仕様</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", Meiryo, sans-serif;
+            line-height: 1.7;
+            color: #333;
+            background: #f8f9fa;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+        header {
+            text-align: center;
+            padding: 40px 0 32px;
+        }
+        header h1 {
+            font-size: 1.8em;
+            color: #d32f2f;
+            margin-bottom: 8px;
+        }
+        header p {
+            color: #666;
+            font-size: 0.95em;
+        }
+        .card {
+            background: #fff;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .card h2 {
+            font-size: 1.2em;
+            color: #d32f2f;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #fce4ec;
+        }
+        .download-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.95em;
+            transition: opacity 0.2s;
+        }
+        .download-btn:hover { opacity: 0.85; }
+        .btn-primary {
+            background: #d32f2f;
+            color: #fff;
+        }
+        .btn-secondary {
+            background: #fff;
+            color: #d32f2f;
+            border: 2px solid #d32f2f;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+        th, td {
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background: #fce4ec;
+            color: #c62828;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        td:first-child {
+            font-family: "SF Mono", "Menlo", "Consolas", monospace;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .type-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.8em;
+            background: #e3f2fd;
+            color: #1565c0;
+            white-space: nowrap;
+        }
+        .sample-block {
+            background: #263238;
+            color: #e0e0e0;
+            padding: 16px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: "SF Mono", "Menlo", "Consolas", monospace;
+            font-size: 0.82em;
+            line-height: 1.6;
+            white-space: pre;
+        }
+        .note-list {
+            list-style: none;
+            padding: 0;
+        }
+        .note-list li {
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+            border-bottom: 1px solid #f5f5f5;
+        }
+        .note-list li:last-child { border-bottom: none; }
+        .note-list li::before {
+            content: "ℹ️";
+            position: absolute;
+            left: 0;
+            top: 8px;
+        }
+        .encoding-list {
+            list-style: none;
+            padding: 0;
+        }
+        .encoding-list li {
+            padding: 6px 0;
+            padding-left: 24px;
+            position: relative;
+        }
+        .encoding-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 4px;
+            color: #4caf50;
+            font-weight: bold;
+        }
+        .encoding-list li:first-child::after {
+            content: "推奨";
+            margin-left: 8px;
+            font-size: 0.8em;
+            padding: 1px 6px;
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-radius: 4px;
+        }
+        footer {
+            text-align: center;
+            padding: 32px 0 24px;
+            color: #999;
+            font-size: 0.85em;
+        }
+        @media (max-width: 600px) {
+            header h1 { font-size: 1.4em; }
+            .card { padding: 16px; }
+            th, td { padding: 8px 6px; font-size: 0.85em; }
+            .download-buttons { flex-direction: column; }
+            .download-btn { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AccidentAlert</h1>
+            <p>CSVフォーマット仕様・テンプレート配布</p>
+        </header>
+
+        <div class="card">
+            <h2>概要</h2>
+            <p>AccidentAlertは、事故多発地点に接近した際に音声とバナー通知で警告するiOSアプリです。CSVファイルから事故多発地点データを取り込むことで、任意の地点を監視対象に登録できます。</p>
+            <p style="margin-top: 8px;">以下のフォーマットに従ってCSVファイルを作成し、アプリの「データ管理」画面から取り込んでください。</p>
+        </div>
+
+        <div class="card">
+            <h2>CSVテンプレート ダウンロード</h2>
+            <div class="download-buttons">
+                <a href="template.csv" download class="download-btn btn-primary">
+                    <span>📄</span> 空テンプレート（ヘッダーのみ）
+                </a>
+                <a href="sample.csv" download class="download-btn btn-secondary">
+                    <span>📋</span> サンプルデータ付き
+                </a>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>列の仕様（8列必須）</h2>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>列名</th>
+                            <th>型</th>
+                            <th>説明</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>id</td>
+                            <td><span class="type-badge">整数</span></td>
+                            <td>レコードの一意なID（例: 1, 2, 3...）</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>latitude</td>
+                            <td><span class="type-badge">小数</span></td>
+                            <td>緯度（-90〜90）</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>longitude</td>
+                            <td><span class="type-badge">小数</span></td>
+                            <td>経度（-180〜180）</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>radius</td>
+                            <td><span class="type-badge">小数</span></td>
+                            <td>通知半径（メートル）。0より大きい値を指定。未指定の場合はアプリの設定値が適用されます。</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>date</td>
+                            <td><span class="type-badge">文字列</span></td>
+                            <td>事故発生日（例: 2024-03-15）</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>location_name</td>
+                            <td><span class="type-badge">文字列</span></td>
+                            <td>場所名（例: 国道17号 虫野交差点）</td>
+                        </tr>
+                        <tr>
+                            <td>7</td>
+                            <td>accident_type</td>
+                            <td><span class="type-badge">文字列</span></td>
+                            <td>事故種別（例: 交差点事故、追突事故、スリップ事故）</td>
+                        </tr>
+                        <tr>
+                            <td>8</td>
+                            <td>description</td>
+                            <td><span class="type-badge">文字列</span></td>
+                            <td>事故の詳細説明</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>対応エンコーディング</h2>
+            <ul class="encoding-list">
+                <li>UTF-8</li>
+                <li>Shift-JIS</li>
+            </ul>
+        </div>
+
+        <div class="card">
+            <h2>サンプル</h2>
+            <div class="sample-block">id,latitude,longitude,radius,date,location_name,accident_type,description
+1,35.6895,139.6917,100,2024-03-15,国道1号 テスト交差点,交差点事故,右折車と直進車の衝突事故
+2,35.6870,139.7005,150,2024-06-20,テスト駅前通り,追突事故,渋滞中の追突事故
+3,34.6937,135.5023,80,2024-09-10,国道2号 サンプル橋付近,スリップ事故,雨天時のスリップ事故</div>
+        </div>
+
+        <div class="card">
+            <h2>注意事項</h2>
+            <ul class="note-list">
+                <li>ヘッダー行（1行目）は必須です。列名は上記の通り正確に記述してください。</li>
+                <li>緯度は-90〜90、経度は-180〜180の範囲で指定してください。範囲外の値はスキップされます。</li>
+                <li>通知半径は0より大きい値（メートル）を指定してください。</li>
+                <li>説明文にカンマを含む場合はダブルクォート（"）で囲んでください。</li>
+                <li>ExcelやGoogleスプレッドシートで作成し、CSV形式（UTF-8）で保存できます。</li>
+                <li>座標はGoogleマップなどで右クリック→座標コピーで取得できます。</li>
+            </ul>
+        </div>
+
+        <footer>
+            <p>&copy; 2026 伊米ヶ崎建設株式会社</p>
+        </footer>
+    </div>
+</body>
+</html>
