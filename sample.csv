@@ -1,4 +1,4 @@
-id,latitude,longitude,radius,date,location_name,accident_type,description
+﻿id,latitude,longitude,radius,date,location_name,accident_type,description
 1,35.6895,139.6917,100,2024-03-15,国道1号 テスト交差点,交差点事故,右折車と直進車の衝突事故
 2,35.6870,139.7005,150,2024-06-20,テスト駅前通り,追突事故,渋滞中の追突事故
 3,34.6937,135.5023,80,2024-09-10,国道2号 サンプル橋付近,スリップ事故,雨天時のスリップ事故
